@@ -7,9 +7,18 @@ import type { EmptyObject } from "@lib/utils";
 export const semanticColors: Record<string, EmptyObject> = _semanticColors;
 
 export const resolveSemanticColor: (theme: Theme, semanticColor: EmptyObject) => string
-    = find(m => m.default?.internal?.resolveSemanticColor)?.default.internal.resolveSemanticColor
-    ?? find(m => m.meta?.resolveSemanticColor)?.meta.resolveSemanticColor
-    ?? (() => undefined);
+    = (theme: Theme, semanticColor: EmptyObject) => {
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- runtime may pass undefined despite the declared type; this is the root cause of the reported crash
+        if (theme == null || semanticColor == null) return "transparent";
+        const impl = find(m => m.default?.internal?.resolveSemanticColor)?.default.internal.resolveSemanticColor
+            ?? find(m => m.meta?.resolveSemanticColor)?.meta.resolveSemanticColor;
+        if (!impl) return "transparent";
+        try {
+            return impl(theme, semanticColor);
+        } catch {
+            return "transparent";
+        }
+    };
 
 export const useAvatarColors: (
     avatarUrl: string,
